@@ -316,10 +316,23 @@ fn serve(server: &Server, path: &str, task_bin: &str) {
     }
 }
 
-/// Homebrew's `task` is not on launchd's default PATH on macOS.
+/// Homebrew's `task` is not on launchd's default PATH on macOS. On Linux, a systemd user
+/// service started before the session imports its environment may lack Linuxbrew and
+/// `~/.local/bin` (the usual user-local install) on its PATH.
 fn task_path() -> String {
-    let base = env::var("PATH").unwrap_or_default();
-    format!("{base}:/opt/homebrew/bin:/usr/local/bin")
+    build_task_path(
+        &env::var("PATH").unwrap_or_default(),
+        env::var("HOME").ok().as_deref(),
+    )
+}
+
+fn build_task_path(base: &str, home: Option<&str>) -> String {
+    let mut path =
+        format!("{base}:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin");
+    if let Some(home) = home.filter(|h| !h.is_empty()) {
+        path.push_str(&format!(":{home}/.local/bin"));
+    }
+    path
 }
 
 fn main() {
@@ -356,6 +369,22 @@ mod tests {
                 "Created task 7.".into()
             })
         }
+    }
+
+    #[test]
+    fn task_path_appends_homebrew_and_user_local_dirs() {
+        assert_eq!(
+            build_task_path("/usr/bin", Some("/home/u")),
+            "/usr/bin:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:/home/u/.local/bin"
+        );
+        assert_eq!(
+            build_task_path("/usr/bin", None),
+            "/usr/bin:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin"
+        );
+        assert_eq!(
+            build_task_path("/usr/bin", Some("")),
+            "/usr/bin:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin"
+        );
     }
 
     #[test]
