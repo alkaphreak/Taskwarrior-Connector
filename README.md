@@ -40,7 +40,8 @@ Browser bookmarks are a folder tree with no dates and no state. Taskwarrior give
 ### 1. Taskwarrior
 
 Install [Taskwarrior](https://taskwarrior.org/download/) and check that `task` works in a
-terminal.
+terminal. The connector looks for `task` on its service's `PATH`, then in `/opt/homebrew/bin`,
+`/usr/local/bin`, `/home/linuxbrew/.linuxbrew/bin` and `~/.local/bin`; anywhere else, add the directory to the service's `PATH`.
 
 ### 2. Connector
 
