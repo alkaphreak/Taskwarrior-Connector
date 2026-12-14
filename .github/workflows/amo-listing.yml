@@ -6,7 +6,8 @@ name: Update AMO listing
 # 128px icon or assets/screenshots/*.png: it replaces the listing, so a rerun is safe.
 # AMO caps writes per hour and per day (a full run costs 2 + 2 x screenshots): after a partial
 # run, rerun with screenshots_only (text and icon went through) or prune_only (new screenshots
-# went through, old ones left) so nothing already applied spends the quota again.
+# went through, old ones left) so nothing already applied spends the quota again. listing_only
+# sends amo-listing.json alone (one write) and prints the categories AMO kept.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +17,10 @@ on:
         default: false
       prune_only:
         description: Only delete old screenshots, keeping the newest one per PNG in the repo
+        type: boolean
+        default: false
+      listing_only:
+        description: Only send amo-listing.json (no icon, no screenshots) and print what AMO kept
         type: boolean
         default: false
 
@@ -33,6 +38,7 @@ jobs:
       WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
       SCREENSHOTS_ONLY: ${{ inputs.screenshots_only }}
       PRUNE_ONLY: ${{ inputs.prune_only }}
+      LISTING_ONLY: ${{ inputs.listing_only }}
     steps:
       - uses: actions/checkout@v5
 
@@ -70,9 +76,19 @@ jobs:
             cat "$out"; rm -f "$out"
           }
           URL="$API/$ADDON/"
+          if [[ "$LISTING_ONLY" == true && ( "$SCREENSHOTS_ONLY" == true || "$PRUNE_ONLY" == true ) ]]; then
+            echo "listing_only cannot be combined with screenshots_only or prune_only" >&2
+            exit 1
+          fi
 
           if [[ "$SCREENSHOTS_ONLY" != true && "$PRUNE_ONLY" != true ]]; then
-            amo -X PATCH -H "Content-Type: application/json" --data @.github/amo-listing.json "$URL" > /dev/null
+            # AMO answers 200 even when it drops a field: show what it kept next to what was sent.
+            amo -X PATCH -H "Content-Type: application/json" --data @.github/amo-listing.json "$URL" \
+              | jq --slurpfile sent .github/amo-listing.json \
+                  '{categories_sent: $sent[0].categories, categories_kept: .categories}'
+            if [[ "$LISTING_ONLY" == true ]]; then
+              exit 0
+            fi
             amo -X PATCH -F "icon=@firefox/icons/icon-128.png" "$URL" > /dev/null
           fi
 
