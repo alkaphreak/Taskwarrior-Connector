@@ -25,7 +25,8 @@ contracts.
   `assets/screenshots/`, pushed by the manual `amo-listing.yml` through the add-on edit API
   (web-ext sign never updates it). Tags must come from AMO's closed list
   (`/api/v5/addons/tags/`). Descriptions are Markdown: AMO shows HTML tags as plain text. Regenerate the screenshots with `assets/screenshots/render.sh`
-  after a popup change.
+  after a popup change. To change only the text fields (categories, tags), run it with
+  `listing_only`: one write, and the log shows the categories AMO kept next to those sent.
 - **Lint**: `npx web-ext@10 lint --source-dir=firefox`, the same version as CI. Connector:
   `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
 - **Packaging**: everything under `firefox/` ships in the `.xpi`. Design sources (SVG icon
