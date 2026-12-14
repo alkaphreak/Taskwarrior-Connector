@@ -76,6 +76,10 @@ jobs:
             cat "$out"; rm -f "$out"
           }
           URL="$API/$ADDON/"
+          if [[ "$LISTING_ONLY" == true && ( "$SCREENSHOTS_ONLY" == true || "$PRUNE_ONLY" == true ) ]]; then
+            echo "listing_only cannot be combined with screenshots_only or prune_only" >&2
+            exit 1
+          fi
 
           if [[ "$SCREENSHOTS_ONLY" != true && "$PRUNE_ONLY" != true ]]; then
             # AMO answers 200 even when it drops a field: show what it kept next to what was sent.
