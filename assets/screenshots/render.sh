@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renders the AMO listing screenshots (1280x800 PNG) of the real popup with headless Chrome.
 # A stub stands in for the WebExtension API and the connector, so no daemon is needed.
-# Usage: assets/screenshots/render.sh   (from the repo root, macOS Google Chrome)
+# Usage: assets/screenshots/render.sh   (from the repo root; on Linux, CHROME=google-chrome)
 set -euo pipefail
 
 CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
   setTimeout(() => { fill(); document.activeElement.blur(); }, 50);
 }, 50));
 EOF
-sed -i '' 's|<script src="projects.js">|<script src="stub.js"></script><script src="projects.js">|' "$WORK/popup.html"
+sed -i.bak 's|<script src="projects.js">|<script src="stub.js"></script><script src="projects.js">|' "$WORK/popup.html"
 
 # Frame: the popup at 1:1, centred on the MarsTech-Skin background.
 cat > "$WORK/frame.html" <<'EOF'
@@ -52,7 +52,7 @@ EOF
 n=0
 for s in empty saved duplicate; do
   n=$((n + 1))
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-prefers-reduced-motion --allow-file-access-from-files \
     --window-size=1280,800 --virtual-time-budget=3000 \
     --screenshot="$OUT/$n-$s.png" "file://$WORK/frame.html?state=$s" 2>/dev/null
 done

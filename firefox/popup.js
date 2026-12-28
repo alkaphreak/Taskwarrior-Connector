@@ -1,3 +1,5 @@
+const CONNECTOR = "127.0.0.1:34810";
+
 browser.tabs.query({active: true, currentWindow: true})
     .then(tabs => {
         for (const tab of tabs) {
@@ -20,7 +22,7 @@ function markInvalid(id, invalid) {
 
 // Status line at rest shows where the task will go.
 function showProject() {
-    setStatus("project:" + document.getElementById("project").value + " · POST localhost only", "idle");
+    setStatus("project:" + document.getElementById("project").value, "idle");
 }
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -63,12 +65,16 @@ document.addEventListener('DOMContentLoaded', function () {
         submitBtn.textContent = "Saving…";
         setStatus("Saving…", "pending");
         let closing = false;
-        fetch("http://127.0.0.1:34810/", {
+        let answered = false;
+        fetch("http://" + CONNECTOR + "/", {
             method: "POST",
             headers: {"Content-Type": "application/x-www-form-urlencoded"},
             body: body.toString()
         })
-        .then(r => r.json())
+        .then(r => {
+            answered = true;
+            return r.json();
+        })
         .then(j => {
             if (!j.ok) {
                 setStatus("Error: " + j.error, "error");
@@ -104,7 +110,10 @@ document.addEventListener('DOMContentLoaded', function () {
             setTimeout(() => window.close(), 1500);
         })
         .catch(e => {
-            setStatus("Error: connector not running (" + e + ")", "offline");
+            console.error("Connector request failed:", e);
+            setStatus(answered
+                ? "Unexpected answer from " + CONNECTOR + "."
+                : "Connector not running on " + CONNECTOR + ".", "offline");
         })
         .finally(() => {
             if (closing) return;
