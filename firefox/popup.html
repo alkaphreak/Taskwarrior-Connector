@@ -21,7 +21,6 @@
         .mt-clip { clip-path: polygon(var(--mt-clip) 0, 100% 0, 100% calc(100% - var(--mt-clip)), calc(100% - var(--mt-clip)) 100%, 0 100%, 0 var(--mt-clip)); }
         /* clip-path would also cut the focus ring (box-shadow): drop the clip while focused */
         .mt-clip:focus-visible { clip-path: none; }
-        .mt-meta { font: var(--text-xs)/1.4 var(--font-mono); color: var(--meta); white-space: nowrap; }
         .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--space-4); font: 600 var(--text-xs)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; cursor: pointer; border: 1px solid transparent; transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
         .btn-primary { background: var(--accent); color: var(--accent-on); }
         @media (hover: hover) { .btn-primary:hover { background: var(--accent-hover); } }
@@ -61,7 +60,6 @@
 <body>
 <header class="p-head">
     <h1 class="p-brand">Send to Taskwarrior<span class="dot">.</span></h1>
-    <span class="mt-meta">127.0.0.1:34810</span>
 </header>
 <main class="p-body">
     <div>
@@ -97,7 +95,7 @@
 </main>
 <footer class="p-foot">
     <button class="btn btn-primary mt-clip submit" id="submit" type="button">Add to Taskwarrior</button>
-    <div id="status" role="status" aria-live="polite" data-state="idle">project:Links · POST localhost only</div>
+    <div id="status" role="status" aria-live="polite" data-state="idle">project:Links</div>
 </footer>
 <script src="projects.js"></script>
 <script src="popup.js"></script>
